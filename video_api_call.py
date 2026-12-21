@@ -245,6 +245,20 @@ def check_task_status(api_key, api_url, task_id):
                 time.sleep(POST_RETRY_BACKOFF_SECONDS)
                 continue
 
+            # A 404 here means the server no longer knows this task. MoneyPrinterTurbo
+            # keeps task state in memory, so a container restart wipes in-flight jobs.
+            # That is an infrastructure event, not a generation failure, and it must be
+            # reported distinctly: retrying cannot recover a task that no longer exists,
+            # but the operator needs to know to look at the container, not the prompt.
+            if response.status_code == 404:
+                print(
+                    f"[VideoAPI] task {task_id} returned 404; the server has no record of "
+                    f"it. This usually means the video API container restarted and lost "
+                    f"in-memory task state. The job cannot be resumed; the container "
+                    f"health needs checking before the next run."
+                )
+                return False
+
             response.raise_for_status()
             consecutive_failures = 0
             result = response.json()

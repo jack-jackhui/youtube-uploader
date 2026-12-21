@@ -25,6 +25,20 @@ ERROR_CATEGORIES = {
         "action": "API rate limit hit. Wait and retry, or reduce request frequency.",
         "severity": "warning"
     },
+    "VIDEO_API_TASK_LOST": {
+        "patterns": [
+            "server has no record of it",
+            "in-memory task state",
+        ],
+        "action": (
+            "The video API lost this task, which happens when the MoneyPrinterTurbo "
+            "container restarts. Task state is held in memory, so in-flight jobs are "
+            "not recoverable. Check container uptime and memory on 192.168.1.5 "
+            "(docker ps, docker inspect for RestartCount/OOMKilled, and WSL vmmem "
+            "usage) before the next scheduled run."
+        ),
+        "severity": "critical"
+    },
     "VIDEO_GENERATION_FAILED": {
         "patterns": [
             "Failed to generate video",
@@ -36,9 +50,11 @@ ERROR_CATEGORIES = {
             "unexpected URL payload",
         ],
         "action": (
-            "Video generation API failed (often a Cloudflare 52x from "
-            "ai-video-api.jackhui.com.au). This is NOT an OAuth problem: no "
-            "upload was attempted. Check the video API origin and re-run."
+            "Video generation API failed. This is NOT an OAuth problem: no upload "
+            "was attempted. The pipeline calls the video API over the LAN at "
+            "192.168.1.5:18080, so a Cloudflare timeout is no longer involved. "
+            "Check that the MoneyPrinterTurbo container is running and responsive, "
+            "then re-run."
         ),
         "severity": "critical"
     },
