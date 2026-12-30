@@ -265,10 +265,27 @@ def check_task_status(api_key, api_url, task_id):
 
             data = result.get('data') or {}
             # A terminal failure state must not be mistaken for "still working".
-            state = str(data.get('status') or data.get('state') or '').lower()
-            if state in {'failed', 'error', 'cancelled', 'canceled'}:
-                print(f"Task {task_id} entered terminal state '{state}'.")
+            # MoneyPrinterTurbo reports state numerically: -1 = failed, 1 = complete,
+            # 4 = processing. Older deployments used string states, so handle both.
+            raw_state = data.get('status')
+            if raw_state in (None, ''):
+                raw_state = data.get('state')
+            state = str(raw_state if raw_state is not None else '').lower()
+
+            failed_states = {'failed', 'error', 'cancelled', 'canceled', '-1', '-2'}
+            complete_states = {'complete', 'completed', 'success', 'done', '1'}
+
+            if state in failed_states:
+                detail = data.get('error') or data.get('message') or ''
+                print(
+                    f"Task {task_id} entered terminal state '{state}'"
+                    + (f": {detail}" if detail else ".")
+                )
                 return False
+
+            if state in complete_states and data.get('progress') != 100:
+                print(f"Task {task_id} reported state '{state}' without progress=100; accepting completion.")
+                return True
 
             if data.get('progress') == 100:
                 print("Task completed successfully.")
