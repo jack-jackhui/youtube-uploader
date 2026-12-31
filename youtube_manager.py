@@ -141,9 +141,9 @@ def upload_video(youtube, video_file, title, description, tags, privacy_status=N
 
     print(f"Sanitized title: {sanitized_title}")
 
-    # Determine privacy status - default to private for safety
+    # Determine privacy status - default to public (Jack's channel publishes directly)
     if privacy_status is None:
-        privacy_status = os.getenv("YOUTUBE_DEFAULT_PRIVACY", "private").lower()
+        privacy_status = os.getenv("YOUTUBE_DEFAULT_PRIVACY", "public").lower()
     
     # Validate privacy status
     valid_privacy = ["private", "unlisted", "public"]

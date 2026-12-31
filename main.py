@@ -593,7 +593,7 @@ def main():
                     
                     if upload_response:
                         video_id = upload_response["id"]
-                        privacy = os.getenv("YOUTUBE_DEFAULT_PRIVACY", "private")
+                        privacy = os.getenv("YOUTUBE_DEFAULT_PRIVACY", "public")
                         results["YouTube Upload"] = {
                             "success": True,
                             "details": f"Video ID: {video_id} (privacy: {privacy})"
