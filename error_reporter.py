@@ -180,7 +180,10 @@ PIPELINE RUN SUMMARY - {timestamp}
 """
     
     for stage, result in results.items():
-        status = "✅ SUCCESS" if result.get("success") else "❌ FAILED"
+        if result.get("skipped") and not result.get("success"):
+            status = "⏭️ SKIPPED"
+        else:
+            status = "✅ SUCCESS" if result.get("success") else "❌ FAILED"
         summary += f"\n{stage}: {status}"
         if result.get("details"):
             summary += f" - {result['details']}"

@@ -76,6 +76,9 @@ SAFE_SOURCE_PATTERNS = [
     r"ai-video-generator",
     r"moneyprinterturbo",
     r"nativevoices",
+    # Our own self-hosted video generation API (LAN + public hostname).
+    r"ai-video-api\.jackhui\.com\.au",
+    r"192\.168\.1\.5:18080",
 ]
 
 
