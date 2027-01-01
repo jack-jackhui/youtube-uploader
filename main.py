@@ -703,7 +703,10 @@ def main():
                     report_error("Instagram Upload", e, {"video_subject": video_subject})
                     
         elif language == "zh":
-            # Chinese platforms
+            # Chinese platforms (YouTube/Instagram are English-mode stages; mark them
+            # skipped so the run summary does not report them as failed).
+            results["YouTube Upload"]["skipped"] = True
+            results["Instagram Upload"]["skipped"] = True
             print(f"\n[Pipeline] Step 3: Uploading to Chinese platforms")
             try:
                 video_download_path = get_download_path()
