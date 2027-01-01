@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# run_cn_cadence.sh — Chinese video → RedNote, 2 videos every 2 days.
+# run_cn_cadence.sh — Chinese video → RedNote, 1 video every 2 days.
 #
 # Cadence is enforced here rather than in cron so the schedule stays honest if a
 # run is missed: a state file records the last date we ran and we only proceed
@@ -20,7 +20,7 @@ LOG_FILE="$SCRIPT_DIR/cron_cn.log"
 LOCK_FILE="/tmp/youtube_uploader_cn.lock"
 
 INTERVAL_DAYS="${CADENCE_INTERVAL_DAYS:-2}"
-TARGET_PER_RUN="${CADENCE_VIDEOS_PER_RUN:-2}"
+TARGET_PER_RUN="${CADENCE_VIDEOS_PER_RUN:-1}"
 
 log() { echo "[$(date "+%Y-%m-%d %H:%M:%S %Z")] $1" | tee -a "$LOG_FILE"; }
 
