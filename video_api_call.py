@@ -337,7 +337,10 @@ def download_video(video_url, video_subject, save_path="downloaded_videos"):
     local_filename = os.path.join(save_path, safe_filename)
 
     try:
-        with requests.get(video_url, stream=True) as r:
+        # The video API now requires X-API-Key on task file downloads (401 without it).
+        api_key = os.getenv('API_KEY', '')
+        headers = {'X-API-Key': api_key} if api_key else {}
+        with requests.get(video_url, stream=True, headers=headers) as r:
             r.raise_for_status()  # Check that the request was successful
             with open(local_filename, 'wb') as f:
                 for chunk in r.iter_content(chunk_size=8192):  # Download the file in chunks
