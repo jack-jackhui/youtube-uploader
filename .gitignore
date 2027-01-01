@@ -60,3 +60,7 @@ tmp/
 wget-log
 cron.log.*
 *.bak_*
+
+# CN cadence state + log
+.cn_cadence_state
+cron_cn.log

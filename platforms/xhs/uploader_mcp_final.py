@@ -4,6 +4,7 @@ MCP uploader using official MCP SDK with streamable HTTP transport
 This is the correct way to connect to xiaohongshu-mcp server (same as Claude Desktop)
 """
 import json
+import subprocess
 import os
 import asyncio
 import re
@@ -259,6 +260,36 @@ class XhsMcpUploader(Upload):
             final = final[:max_tags]
         return final
 
+    def _resolve_video_path_for_server(self, video_path):
+        """Return a path the MCP server host can read.
+
+        When the MCP server runs on another Linux host with no shared mount,
+        copy the file over SSH (XHS_MCP_REMOTE_HOST / XHS_MCP_REMOTE_DIR) and
+        return the remote path. Otherwise use the path as-is.
+        """
+        remote_host = os.getenv("XHS_MCP_REMOTE_HOST", "").strip()
+        if not remote_host:
+            return video_path
+
+        remote_dir = os.getenv("XHS_MCP_REMOTE_DIR", "/home/jack/xhs-inbox").rstrip("/")
+        local_path = os.path.abspath(video_path)
+        if not os.path.exists(local_path):
+            raise FileNotFoundError(f"local video not found for remote copy: {local_path}")
+
+        remote_path = f"{remote_dir}/{os.path.basename(local_path)}"
+        self.logger.info(f"Copying video to MCP host {remote_host}:{remote_path}")
+        result = subprocess.run(
+            ["scp", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
+             local_path, f"{remote_host}:{remote_path}"],
+            capture_output=True, text=True, timeout=600,
+        )
+        if result.returncode != 0:
+            raise RuntimeError(
+                f"scp to MCP host failed (rc={result.returncode}): {result.stderr.strip()[:400]}"
+            )
+        self.logger.info(f"Video copied to {remote_host}:{remote_path}")
+        return remote_path
+
     async def upload_video(self, video_url, video_path, video_name, cover_path=None,
                           description=None, topics=None, collection=None, headless=False):
         """Upload video to Xiaohongshu via MCP"""
@@ -280,6 +311,7 @@ class XhsMcpUploader(Upload):
 
             # DON'T convert to absolute path - the video is on the remote MCP server
             # The path should be used as-is (Windows path for Windows server)
+            video_path = self._resolve_video_path_for_server(video_path)
             self.logger.info(f"Using video path: {video_path}")
             self.logger.info(f"Using tags (Chinese-only, max 10): {tags}")
             self.logger.info(f"Using visibility: {self.visibility}")
